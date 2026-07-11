@@ -1,295 +1,889 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barekese SHS Attendance System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f9;
+            background-image: url("school.jpg");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
 
-<title>BASHS Club Management System</title>
+        .overlay {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 1000px;
+            margin: 0 auto;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+        .header {
+            background: #003366;
+            color: white;
+            text-align: center;
+            padding: 25px;
+            border-radius: 15px;
+        }
 
-<link rel="stylesheet" href="style.css">
+        .box {
+            background: white;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
 
+        .form-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input, select, button, textarea {
+            padding: 10px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #003366;
+        }
+
+        button {
+            background: #003366;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #002244;
+        }
+
+        .deleteBtn {
+            background: #cc0000;
+        }
+        
+        .deleteBtn:hover {
+            background: #990000;
+        }
+
+        .resetBtn {
+            background: #ff9900;
+            color: black;
+            font-weight: bold;
+        }
+
+        .resetBtn:hover {
+            background: #e68a00;
+        }
+
+        .exportBtn {
+            background: #1f7246;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .exportBtn:hover {
+            background: #165232;
+        }
+
+        .backupBtn {
+            background: #4a148c;
+            font-weight: bold;
+        }
+        .backupBtn:hover {
+            background: #320b61;
+        }
+
+        .clearActionBtn {
+            background: #a30000;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .clearActionBtn:hover {
+            background: #7a0000;
+        }
+
+        .toggleBtn {
+            background: #555;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 15px;
+        }
+        
+        .toggleBtn:hover {
+            background: #333;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            font-size: 16px;
+        }
+
+        .stat-badge {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        .stat-present { background: #e2f0d9; color: #385723; }
+        .stat-absent { background: #fce4d6; color: #c65911; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background: #003366;
+            color: white;
+        }
+
+        td, th {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .clickable-name {
+            color: #003366;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        
+        .clickable-name:hover {
+            color: #0055a5;
+        }
+
+        .exec-badge {
+            background: #d4af37;
+            color: #002244;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 5px;
+            display: inline-block;
+            border: 1px solid #b8972c;
+        }
+
+        .photo {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid #ccc;
+        }
+
+        .detail-card {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 6px solid #003366;
+            margin-top: 15px;
+        }
+
+        .detail-photo {
+            width: 130px;
+            height: 130px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 2px solid #003366;
+        }
+
+        .detail-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px 25px;
+            flex-grow: 1;
+        }
+
+        .detail-info p {
+            margin: 0;
+            font-size: 15px;
+        }
+
+        .attendance-summary-box {
+            grid-column: span 2;
+            background: #eef2f7;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 5px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .scroll-container {
+            max-height: 250px;
+            overflow-y: auto;
+            background: #fdfdfd;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        .history-item, .report-item {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .history-item:last-child, .report-item:last-child {
+            border: none;
+        }
+
+        .report-item strong {
+            color: #003366;
+        }
+
+        /* PRINT STYLESHEET SETUP */
+        @media print {
+            body { background: none; padding: 0; color: #000; }
+            .overlay { box-shadow: none; padding: 0; max-width: 100%; }
+            .box, .header { border: 1px solid #aaa; border-radius: 0; margin-top: 10px; box-shadow: none; }
+            button, input, select, textarea, #historyBox, #backupBox, .deleteBtn, .resetBtn, .clearActionBtn, .exportBtn, .backupBtn {
+                display: none !important;
+            }
+            #detailsBox, .box { display: block !important; }
+            .scroll-container { max-height: none; overflow: visible; border: none; }
+            .report-item { page-break-inside: avoid; border-bottom: 1px dashed #000; }
+        }
+    </style>
 </head>
-
-
 <body>
 
+<div class="overlay">
 
-<div class="container">
+    <div class="header">
+        <h1>Barekese Senior High School</h1>
+        <h2>Club & Society Attendance System</h2>
+        <p><em>"Blazing the Trail"</em></p>
+    </div>
 
+    <!-- ADD MEMBER BOX -->
+    <div class="box">
+        <h2>Add Student / Member</h2>
+        <div class="form-group">
+            <input id="name" placeholder="Enter student's name" style="flex: 2; min-width: 220px;">
+            
+            <select id="gender" style="flex: 1; min-width: 100px;">
+                <option value="" disabled selected hidden>Gender</option>
+                <option>Male</option>
+                <option>Female</option>
+            </select>
 
-<header>
+            <input id="house" placeholder="House (e.g., Kyeremateng)" style="flex: 1; min-width: 150px;">
 
-<img src="logo.png" class="logo">
+            <select id="course" style="flex: 1; min-width: 160px;">
+                <option value="" disabled selected hidden>Select Course</option>
+                <option>General Arts</option>
+                <option>General Science</option>
+                <option>Business</option>
+                <option>Home Economics</option>
+                <option>Visual Arts</option>
+                <option>Agricultural Science</option>
+            </select>
 
-<h1>Barekese Senior High School</h1>
+            <select id="year" style="flex: 1; min-width: 130px;">
+                <option>Year 1 (SHS 1)</option>
+                <option>Year 2 (SHS 2)</option>
+                <option>Year 3 (SHS 3)</option>
+            </select>
 
-<h2>Club Management System</h2>
+            <input id="studentClass" placeholder="Class/Section (e.g., Arts 1)" style="flex: 1; min-width: 140px;">
 
-<p>🚀 Blazing the Trail Together</p>
+            <select id="role" style="flex: 1; min-width: 150px;">
+                <option>Member</option>
+                <option>President</option>
+                <option>Vice President</option>
+                <option>Secretary</option>
+                <option>Organizer</option>
+                <option>Treasurer</option>
+            </select>
 
-</header>
+            <select id="group" style="flex: 1; min-width: 200px;">
+                <option>WDS - Writers & Debators Society</option>
+                <option>LG - Drama</option>
+                <option>LG - Pyrography</option>
+                <option>LG - Music</option>
+                <option>LG - Traditional Dance</option>
+                <option>LG - Others</option>
+                <option>School Band</option>
+            </select>
+            
+            <input type="file" id="image" accept="image/*">
+            <button onclick="addMember()">Add Member</button>
+        </div>
+    </div>
 
+    <!-- MEMBER DETAILS SECTION -->
+    <div class="box" id="detailsBox" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 style="margin:0;">📋 Student Profile Details</h2>
+            <button onclick="window.print()" style="background: #555; padding: 6px 15px;">🖨️ Print Profile</button>
+        </div>
+        <div id="detailsContent"></div>
+        <button onclick="closeDetails()" style="margin-top: 15px; background: #666;">Close Profile View</button>
+    </div>
 
+    <!-- ATTENDANCE REGISTER BOX -->
+    <div class="box">
+        <h2>Attendance Register</h2>
+        <p style="font-size: 12px; color: #666; margin-top: -10px;">*Click on a student's name to view full profile details.</p>
+        
+        <div class="form-group">
+            <input id="search" placeholder="Search student by name..." onkeyup="showMembers()" style="flex: 2; min-width: 200px;">
+            
+            <select id="filterYear" onchange="showMembers()" style="flex: 1;">
+                <option value="All">All Years</option>
+                <option>Year 1 (SHS 1)</option>
+                <option>Year 2 (SHS 2)</option>
+                <option>Year 3 (SHS 3)</option>
+            </select>
 
-<section class="dashboard">
+            <select id="filterGroup" onchange="showMembers()" style="flex: 1;">
+                <option value="All">All Groups</option>
+                <option>WDS - Writers & Debators Society</option>
+                <option>LG - Drama</option>
+                <option>LG - Pyrography</option>
+                <option>LG - Music</option>
+                <option>LG - Traditional Dance</option>
+                <option>LG - Others</option>
+                <option>School Band</option>
+            </select>
+        </div>
 
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Photo</th>
+                    <th>Name</th>
+                    <th>Year</th>
+                    <th>Group</th>
+                    <th>Attendance</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="members">
+                <!-- Generated dynamically -->
+            </tbody>
+        </table>
 
-<div class="card">
+        <div class="stats-row">
+            <div class="stats">
+                <div class="stat-badge stat-present">Present: <span id="present">0</span></div>
+                <div class="stat-badge stat-absent">Absent: <span id="absent">0</span></div>
+            </div>
+            <button class="resetBtn" onclick="resetAttendance()">♻️ Start New Day (Clear Checks)</button>
+        </div>
 
-<h3>Total Members</h3>
+        <button onclick="saveAttendance()" style="width: 100%; margin-top: 10px; font-weight: bold; font-size: 16px;">
+            Save Today's Attendance
+        </button>
 
-<p id="totalMembers">0</p>
+        <!-- TOGGLE ATTENDANCE HISTORY BUTTON -->
+        <button class="toggleBtn" onclick="toggleHistory()">📂 Show/Hide Saved Attendance History Logs</button>
+        
+        <!-- HIDDEN HISTORY CONTAINER -->
+        <div id="historyBox" style="display: none; margin-top: 15px; border-top: 2px dashed #ccc; padding-top: 15px;">
+            <h3>Attendance History Records</h3>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="exportBtn" onclick="exportHistoryToCSV()">📥 Download Records (.CSV Excel)</button>
+                <button class="clearActionBtn" onclick="clearHistoryLogs()">🗑️ Clear All Attendance Logs</button>
+            </div>
+            <div id="history" class="scroll-container">No records saved yet.</div>
+        </div>
+    </div>
+
+    <!-- MEETING REPORT BOX -->
+    <div class="box">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap:10px;">
+            <h2 style="margin:0;">📝 Post-Meeting Report & Minutes</h2>
+            <button onclick="window.print()" style="background: #555; padding: 6px 15px;">🖨️ Print Minutes Log</button>
+        </div>
+        <p style="font-size: 12px; color: #666; margin-top: 5px;">Write down a brief summary, agenda, or decisions made after your meeting ends.</p>
+        
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <select id="reportGroup" style="flex: 2; min-width: 200px;">
+                    <option value="" disabled selected hidden>Choose Club/Society</option>
+                    <option>WDS - Writers & Debators Society</option>
+                    <option>LG - Drama</option>
+                    <option>LG - Pyrography</option>
+                    <option>LG - Music</option>
+                    <option>LG - Traditional Dance</option>
+                    <option>LG - Others</option>
+                    <option>School Band</option>
+                </select>
+                <input type="datetime-local" id="reportDate" style="flex: 1; min-width: 180px;">
+            </div>
+            <textarea id="meetingReportText" rows="4" placeholder="Type minutes, remarks or agenda details here..." style="width: 100%; box-sizing: border-box; font-family: inherit; resize: vertical;"></textarea>
+            <button onclick="saveMeetingReport()" style="background: #003366; font-weight: bold; padding: 12px;">💾 Save Meeting Report</button>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 25px; border-bottom: 2px solid #003366; padding-bottom: 5px; flex-wrap: wrap; gap: 10px;">
+            <h3 style="margin: 0;">📜 Saved Reports Log</h3>
+            <button class="clearActionBtn" onclick="clearReportsLog()" style="margin: 0; padding: 6px 12px; font-size: 13px;">🗑️ Clear All Saved Reports</button>
+        </div>
+        <div id="reportsLog" class="scroll-container">No reports submitted yet.</div>
+    </div>
+
+    <!-- HIDDEN BACKUP UTILITY (MOVED TO THE BOTTOM) -->
+    <button class="toggleBtn" onclick="toggleBackup()" style="background: #4a148c;">⚙️ Open System Database Backup Options</button>
+    
+    <div id="backupBox" class="box" style="display: none; border: 2px solid #4a148c; margin-top: 15px;">
+        <h3>💾 System Data Backup & Recovery Tray</h3>
+        <p style="font-size: 13px; color: #555;">Use these tools to move all system rosters, member data, and profiles securely across multiple laptops or to keep external data safe.</p>
+        <div class="form-group" style="justify-content: space-between;">
+            <button class="backupBtn" onclick="exportFullBackup()">📤 Download Full System Backup File</button>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <label for="restoreFile" style="font-weight: bold; font-size: 14px; color: #333;">📥 Restore File:</label>
+                <input type="file" id="restoreFile" accept=".json" onchange="importFullBackup(event)">
+            </div>
+        </div>
+    </div>
 
 </div>
 
-
-
-<div class="card">
-
-<h3>Present Today</h3>
-
-<p id="presentCount">0</p>
-
-</div>
-
-
-
-<div class="card">
-
-<h3>Absent Today</h3>
-
-<p id="absentCount">0</p>
-
-</div>
-
-
-</section>
-
-
-
-
-
-<section class="form-box">
-
-
-<h2>Register New Member</h2>
-
-
-<form id="memberForm">
-
-
-<input id="name" placeholder="Full Name" required>
-
-
-<input id="age" type="number" placeholder="Age">
-
-
-
-<input id="dateJoined" type="date">
-
-
-
-<input id="className" placeholder="Class (Example: SHS 2 Science)">
-
-
-
-<input id="house" placeholder="House">
-
-
-
-<select id="year">
-
-<option>SHS 1</option>
-
-<option>SHS 2</option>
-
-<option>SHS 3</option>
-
-</select>
-
-
-
-<select id="group">
-
-
-<option>WDS - Writers & Debators Society</option>
-
-<option>LG - Drama</option>
-
-<option>LG - Pyrography</option>
-
-<option>LG - Music</option>
-
-<option>LG - Traditional Dance</option>
-
-<option>LG - Others</option>
-
-<option>School Band</option>
-
-
-</select>
-
-
-
-
-<input id="position" placeholder="Position (Member/Leader)">
-
-
-
-<input id="phone" placeholder="Phone Number">
-
-
-
-<input id="guardian" placeholder="Guardian Name">
-
-
-
-<input id="guardianPhone" placeholder="Guardian Phone">
-
-
-
-<label>Member Picture</label>
-
-<input id="photo" type="file" accept="image/*">
-
-
-
-<button type="submit">
-
-Add Member
-
-</button>
-
-
-
-</form>
-
-
-</section>
-
-
-
-
-
-
-
-<section class="members-box">
-
-
-<h2>Members Register</h2>
-
-
-<input id="search" placeholder="Search Member">
-
-
-
-<table>
-
-
-<thead>
-
-<tr>
-
-<th>Photo</th>
-
-<th>Name</th>
-
-<th>Group</th>
-
-<th>Year</th>
-
-<th>Attendance Score</th>
-
-<th>Action</th>
-
-</tr>
-
-</thead>
-
-
-<tbody id="memberList">
-
-</tbody>
-
-
-</table>
-
-
-</section>
-
-
-
-
-
-
-
-<section id="profileBox" class="profile-box" style="display:none;">
-
-
-<h2>Member Profile</h2>
-
-
-<img id="profileImage" class="profile-photo">
-
-
-
-<h3 id="profileName"></h3>
-
-
-<p id="profileDetails"></p>
-
-
-
-<h3>Attendance Score</h3>
-
-
-<p>
-
-Total Meetings:
-<span id="profileMeetings">0</span>
-
-<br>
-
-✅ Present:
-<span id="profilePresent">0</span>
-
-
-<br>
-
-❌ Absent:
-<span id="profileAbsent">0</span>
-
-
-<br>
-
-📊 Attendance Rate:
-<span id="profileRate">0%</span>
-
-
-</p>
-
-
-<button onclick="closeProfile()">
-
-Close Profile
-
-</button>
-
-
-</section>
-
-
-
-
-
-</div>
-
-
-
-<script src="script.js"></script>
-
-
+<script>
+let members = JSON.parse(localStorage.getItem("BASHS_MEMBERS")) || [];
+
+document.getElementById('reportDate').value = new Date().toISOString().slice(0, 16);
+
+function addMember() {
+    let name = document.getElementById("name").value.trim();
+    let gender = document.getElementById("gender").value || "N/A";
+    let house = document.getElementById("house").value.trim() || "N/A";
+    let course = document.getElementById("course").value || "N/A";
+    let year = document.getElementById("year").value;
+    let studentClass = document.getElementById("studentClass").value.trim() || "N/A";
+    let role = document.getElementById("role").value;
+    let group = document.getElementById("group").value;
+    let imageInput = document.getElementById("image").files[0];
+
+    if (name === "") {
+        alert("Please enter student's name");
+        return;
+    }
+
+    let photo = "https://via.placeholder.com/60?text=No+Image";
+
+    if (imageInput) {
+        let reader = new FileReader();
+        reader.onload = function(e) {
+            saveMemberToList(name, gender, house, course, year, studentClass, role, group, e.target.result);
+        }
+        reader.readAsDataURL(imageInput);
+    } else {
+        saveMemberToList(name, gender, house, course, year, studentClass, role, group, photo);
+    }
+}
+
+function saveMemberToList(name, gender, house, course, year, studentClass, role, group, photoData) {
+    let newId = members.length + 1;
+    
+    members.push({
+        id: newId,
+        name: name,
+        gender: gender,
+        house: house,
+        course: course,
+        year: year,
+        studentClass: studentClass,
+        role: role,
+        group: group,
+        photo: photoData,
+        present: false
+    });
+
+    localStorage.setItem("BASHS_MEMBERS", JSON.stringify(members));
+    
+    document.getElementById("name").value = "";
+    document.getElementById("gender").selectedIndex = 0;
+    document.getElementById("house").value = "";
+    document.getElementById("course").selectedIndex = 0;
+    document.getElementById("studentClass").value = "";
+    document.getElementById("role").selectedIndex = 0;
+    document.getElementById("image").value = "";
+    
+    showMembers();
+}
+
+function showMembers() {
+    let table = document.getElementById("members");
+    table.innerHTML = "";
+
+    let yearFilter = document.getElementById("filterYear").value;
+    let groupFilter = document.getElementById("filterGroup").value;
+    let searchText = document.getElementById("search").value.toLowerCase();
+
+    let displayIndex = 1;
+
+    members.forEach((student, index) => {
+        if (yearFilter !== "All" && student.year !== yearFilter) return;
+        if (groupFilter !== "All" && student.group !== groupFilter) return;
+        if (searchText !== "" && !student.name.toLowerCase().includes(searchText)) return;
+
+        let roleBadge = (student.role && student.role !== "Member") ? 
+            `<span class="exec-badge">👑 ${student.role}</span>` : "";
+
+        table.innerHTML += `
+        <tr>
+            <td>${displayIndex++}</td>
+            <td><img src="${student.photo}" class="photo" alt="Student pic"></td>
+            <td>
+                <strong class="clickable-name" onclick="viewDetails(${index})">${student.name}</strong>
+                ${roleBadge}
+            </td>
+            <td>${student.year}</td>
+            <td>${student.group}</td>
+            <td>
+                <input type="checkbox" style="transform: scale(1.3); cursor: pointer;"
+                ${student.present ? "checked" : ""} 
+                onclick="markAttendance(${index}, this)">
+            </td>
+            <td>
+                <button class="deleteBtn" onclick="deleteMember(${index})">Delete</button>
+            </td>
+        </tr>`;
+    });
+
+    countAttendance();
+}
+
+function viewDetails(index) {
+    let student = members[index];
+    let detailsBox = document.getElementById("detailsBox");
+    let detailsContent = document.getElementById("detailsContent");
+
+    let historyLogs = JSON.parse(localStorage.getItem("BASHS_HISTORY")) || [];
+    let totalPresentDays = 0;
+    let totalAbsentDays = 0;
+
+    historyLogs.forEach(entry => {
+        if (entry.rosterSnapshots) {
+            let historicRecord = entry.rosterSnapshots.find(hStudent => hStudent.name === student.name);
+            if (historicRecord) {
+                if (historicRecord.present) {
+                    totalPresentDays++;
+                } else {
+                    totalAbsentDays++;
+                }
+            }
+        }
+    });
+
+    let statusText = student.present ? 
+        `<span style="color: green; font-weight: bold;">✅ Present Today</span>` : 
+        `<span style="color: red; font-weight: bold;">❌ Absent / Not Checked Yet</span>`;
+
+    detailsContent.innerHTML = `
+        <div class="detail-card">
+            <img src="${student.photo}" class="detail-photo" alt="Profile View">
+            <div class="detail-info">
+                <p><strong>Full Name:</strong> ${student.name}</p>
+                <p><strong>Designated Position:</strong> <span style="color: #b8972c; font-weight:bold;">${student.role || "Member"}</span></p>
+                <p><strong>Gender:</strong> ${student.gender}</p>
+                <p><strong>School House:</strong> ${student.house}</p>
+                <p><strong>Course Offered:</strong> ${student.course}</p>
+                <p><strong>Year Level:</strong> ${student.year}</p>
+                <p><strong>Specific Class:</strong> ${student.studentClass}</p>
+                <p><strong>Assigned Club:</strong> ${student.group}</p>
+                <p><strong>Current Status:</strong> ${statusText}</p>
+                
+                <div class="attendance-summary-box">
+                    <span style="color: #2e6930; font-weight: bold;">📊 Total Days Present: ${totalPresentDays}</span>
+                    <span style="color: #b33939; font-weight: bold;">📊 Total Days Absent: ${totalAbsentDays}</span>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    detailsBox.style.display = "block";
+    detailsBox.scrollIntoView({ behavior: 'smooth' });
+}
+
+function closeDetails() {
+    document.getElementById("detailsBox").style.display = "none";
+}
+
+function markAttendance(index, box) {
+    members[index].present = box.checked;
+    localStorage.setItem("BASHS_MEMBERS", JSON.stringify(members));
+    countAttendance();
+    
+    if(document.getElementById("detailsBox").style.display === "block") {
+        viewDetails(index);
+    }
+}
+
+function countAttendance() {
+    let yearFilter = document.getElementById("filterYear").value;
+    let groupFilter = document.getElementById("filterGroup").value;
+    let searchText = document.getElementById("search").value.toLowerCase();
+
+    let visibleMembers = members.filter(student => {
+        if (yearFilter !== "All" && student.year !== yearFilter) return false;
+        if (groupFilter !== "All" && student.group !== groupFilter) return false;
+        if (searchText !== "" && !student.name.toLowerCase().includes(searchText)) return false;
+        return true;
+    });
+
+    let present = visibleMembers.filter(student => student.present).length;
+    let absent = visibleMembers.length - present;
+
+    document.getElementById("present").innerHTML = present;
+    document.getElementById("absent").innerHTML = absent;
+}
+
+function toggleHistory() {
+    let historyBox = document.getElementById("historyBox");
+    historyBox.style.display = historyBox.style.display === "none" ? "block" : "none";
+}
+
+function toggleBackup() {
+    let backupBox = document.getElementById("backupBox");
+    backupBox.style.display = backupBox.style.display === "none" ? "block" : "none";
+    if(backupBox.style.display === "block") {
+        backupBox.scrollIntoView({ behavior: 'smooth' });
+    }
+}
+
+function resetAttendance() {
+    if (members.length === 0) return;
+    if (confirm("Are you sure you want to reset all checkboxes to start a new day?")) {
+        members.forEach(student => {
+            student.present = false;
+        });
+        localStorage.setItem("BASHS_MEMBERS", JSON.stringify(members));
+        showMembers();
+        closeDetails();
+    }
+}
+
+function deleteMember(index) {
+    if (confirm("Remove this member from the roster?")) {
+        members.splice(index, 1);
+        members.forEach((student, i) => { student.id = i + 1; });
+        localStorage.setItem("BASHS_MEMBERS", JSON.stringify(members));
+        closeDetails();
+        showMembers();
+    }
+}
+
+function saveAttendance() {
+    if(members.length === 0) {
+        alert("Roster is empty. Please add members first.");
+        return;
+    }
+
+    let rosterClone = members.map(student => ({
+        name: student.name,
+        present: student.present
+    }));
+
+    let report = {
+        date: new Date().toLocaleString(),
+        total: members.length,
+        present: members.filter(s => s.present).length,
+        absent: members.filter(s => !s.present).length,
+        rosterSnapshots: rosterClone
+    };
+
+    let history = JSON.parse(localStorage.getItem("BASHS_HISTORY")) || [];
+    history.unshift(report);
+
+    localStorage.setItem("BASHS_HISTORY", JSON.stringify(history));
+    showHistory();
+    alert("Attendance snapshot saved successfully!");
+}
+
+function showHistory() {
+    let history = JSON.parse(localStorage.getItem("BASHS_HISTORY")) || [];
+    let output = "";
+
+    history.forEach(item => {
+        output += `
+        <div class="history-item">
+            <strong>📅 Date: ${item.date}</strong><br>
+            👥 Total Registered: ${item.total} | 
+            ✅ Present: <span style="color:green; font-weight:bold">${item.present}</span> | 
+            ❌ Absent: <span style="color:red; font-weight:bold">${item.absent}</span>
+        </div>`;
+    });
+
+    document.getElementById("history").innerHTML = output || "No records saved yet.";
+}
+
+function clearHistoryLogs() {
+    if (confirm("⚠️ WARNING: This will delete ALL saved attendance histories permanently. Are you sure you want to do this?")) {
+        localStorage.removeItem("BASHS_HISTORY");
+        showHistory();
+        showMembers();
+        closeDetails();
+        alert("Attendance history deleted successfully.");
+    }
+}
+
+function saveMeetingReport() {
+    let club = document.getElementById("reportGroup").value;
+    let text = document.getElementById("meetingReportText").value.trim();
+    let rawDate = document.getElementById("reportDate").value;
+
+    if(!club) {
+        alert("Please choose which club/society this report belongs to.");
+        return;
+    }
+    if(text === "") {
+        alert("Please write something in the report box before saving.");
+        return;
+    }
+
+    let reportDateFormatted = rawDate ? new Date(rawDate).toLocaleString() : new Date().toLocaleString();
+
+    let reportItem = {
+        timestamp: reportDateFormatted,
+        clubName: club,
+        minutes: text
+    };
+
+    let savedReports = JSON.parse(localStorage.getItem("BASHS_REPORTS")) || [];
+    savedReports.unshift(reportItem);
+
+    localStorage.setItem("BASHS_REPORTS", JSON.stringify(savedReports));
+    
+    document.getElementById("reportGroup").selectedIndex = 0;
+    document.getElementById("meetingReportText").value = "";
+    document.getElementById('reportDate').value = new Date().toISOString().slice(0, 16);
+    
+    showReports();
+    alert("Meeting report logged successfully!");
+}
+
+function showReports() {
+    let savedReports = JSON.parse(localStorage.getItem("BASHS_REPORTS")) || [];
+    let output = "";
+
+    savedReports.forEach(item => {
+        output += `
+        <div class="report-item">
+            <strong>⏰ Logged Date/Time: ${item.timestamp}</strong><br>
+            🏛️ <strong>Club:</strong> ${item.clubName}<br>
+            📝 <strong>Minutes/Remarks:</strong> <br>${item.minutes.replace(/\n/g, '<br>')}
+        </div>`;
+    });
+
+    document.getElementById("reportsLog").innerHTML = output || "No reports submitted yet.";
+}
+
+function clearReportsLog() {
+    if (confirm("⚠️ WARNING: This will delete ALL post-meeting reports and minutes permanently. Proceed?")) {
+        localStorage.removeItem("BASHS_REPORTS");
+        showReports();
+        alert("Meeting reports log cleared successfully.");
+    }
+}
+
+function exportHistoryToCSV() {
+    let history = JSON.parse(localStorage.getItem("BASHS_HISTORY")) || [];
+    if(history.length === 0) {
+        alert("There are no history logs recorded to download.");
+        return;
+    }
+
+    let csvContent = "data:text/csv;charset=utf-8,";
+    csvContent += "Saved Date/Time,Total Roster,Present Count,Absent Count\n";
+
+    history.forEach(item => {
+        let cleanDate = item.date.replace(/,/g, ""); 
+        csvContent += `${cleanDate},${item.total},${item.present},${item.absent}\n`;
+    });
+
+    let encodedUri = encodeURI(csvContent);
+    let downloadLink = document.createElement("a");
+    downloadLink.setAttribute("href", encodedUri);
+    downloadLink.setAttribute("download", "Barekese_SHS_Attendance_History.csv");
+    document.body.appendChild(downloadLink);
+    
+    downloadLink.click();
+    document.body.removeChild(downloadLink);
+}
+
+function exportFullBackup() {
+    let fullBackupData = {
+        members: localStorage.getItem("BASHS_MEMBERS"),
+        history: localStorage.getItem("BASHS_HISTORY"),
+        reports: localStorage.getItem("BASHS_REPORTS")
+    };
+
+    let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(fullBackupData));
+    let downloadAnchor = document.createElement('a');
+    downloadAnchor.setAttribute("href", dataStr);
+    downloadAnchor.setAttribute("download", "Barekese_SHS_System_Backup.json");
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.removeChild(downloadAnchor);
+}
+
+function importFullBackup(event) {
+    let file = event.target.files[0];
+    if (!file) return;
+
+    let reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            let parsedData = JSON.parse(e.target.result);
+            if (confirm("This will replace current data with data from your backup file. Proceed?")) {
+                if(parsedData.members) localStorage.setItem("BASHS_MEMBERS", parsedData.members);
+                if(parsedData.history) localStorage.setItem("BASHS_HISTORY", parsedData.history);
+                if(parsedData.reports) localStorage.setItem("BASHS_REPORTS", parsedData.reports);
+
+                members = JSON.parse(localStorage.getItem("BASHS_MEMBERS")) || [];
+                
+                showMembers();
+                showHistory();
+                showReports();
+                closeDetails();
+                alert("🎉 System Data Restored Successfully!");
+            }
+        } catch (err) {
+            alert("Error parsing backup file. Please make sure it's a valid JSON file exported from this app.");
+        }
+    };
+    reader.readAsText(file);
+}
+
+showMembers();
+showHistory();
+showReports();
+</script>
 </body>
-
 </html>
